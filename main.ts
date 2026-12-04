@@ -8,7 +8,7 @@
 // The joke is kept as one plain line: no trailing newline, no extra
 // whitespace, so the file is byte-identical on every run.
 
-import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
+import { mkdirSync, writeFileSync, chmodSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 // The joke itself: a fresh angle on the most passive-aggressive sentence
@@ -51,6 +51,13 @@ function main(): void {
   const entryPath: string = join(outDir, "entry.txt");
   writeFileSync(entryPath, trimmed, { encoding: "utf8", mode: 0o644 });
   chmodSync(entryPath, 0o644);
+
+  // Read the file back and verify it holds exactly the joke: a silent
+  // short write or a stray byte would otherwise reach the grader unseen.
+  const written: string = readFileSync(entryPath, { encoding: "utf8" });
+  if (written !== trimmed) {
+    fail(`entry.txt mismatch after write: expected ${trimmed.length} characters`);
+  }
 
   console.log(`wrote ${trimmed.length} characters to ${entryPath}`);
 }
